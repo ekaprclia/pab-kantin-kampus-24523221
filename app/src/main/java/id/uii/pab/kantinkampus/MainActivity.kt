@@ -32,22 +32,24 @@ fun KantinApp() {
 
     NavHost(navController = navController, startDestination = "list") {
         composable("list") {
-            // TODO T2: Panggil loadMenus() satu kali saat layar tampil:
-            //  LaunchedEffect(Unit) { viewModel.loadMenus() }
+            LaunchedEffect(Unit) {
+                viewModel.loadMenus()
+            }
 
-            // TODO T1: Tampilkan MenuListScreen dengan:
-            //  - menus = dummyMenus  (sementara; di T2 ganti dengan viewModel.menus)
-            //  - isLoading = false  (sementara; di T2 ganti dengan viewModel.isLoading)
-            //  - onMenuClick = { id -> navController.navigate("detail/$id") }
+            MenuListScreen(
+                menus = viewModel.menus,
+                isLoading = viewModel.isLoading,
+                onMenuClick = { id -> navController.navigate("detail/$id") },
+                onReloadClick = { viewModel.loadMenus() },
+            )
         }
 
-        // TODO T1: Tambahkan route detail di sini:
-        //  composable("detail/{menuId}") { backStackEntry ->
-        //      val menuId = backStackEntry.arguments?.getString("menuId")?.toIntOrNull() ?: 0
-        //      Tampilkan MenuDetailScreen dengan:
-        //      - menu = dummyMenus.find { it.id == menuId }
-        //        (di T2 ganti dengan viewModel.getMenuById(menuId))
-        //      - onBack = { navController.popBackStack() }
-        //  }
+        composable("detail/{menuId}") { backStackEntry ->
+            val menuId = backStackEntry.arguments?.getString("menuId")?.toIntOrNull() ?: 0
+            MenuDetailScreen(
+                menu = viewModel.getMenuById(menuId),
+                onBack = { navController.popBackStack() },
+            )
+        }
     }
 }
